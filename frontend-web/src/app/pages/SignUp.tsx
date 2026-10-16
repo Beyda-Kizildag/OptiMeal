@@ -31,7 +31,11 @@ export function SignUp() {
       });
       
       if (!response.ok) {
-        throw new Error('Kayıt başarısız oldu');
+        const errorData = await response.json().catch(() => null);
+        const errorMsg = Array.isArray(errorData?.message)
+          ? errorData.message.join('\n')
+          : errorData?.message || 'Kayıt başarısız oldu';
+        throw new Error(errorMsg);
       }
       
       // Auto login after successful signup
@@ -49,9 +53,9 @@ export function SignUp() {
         alert('Kayıt başarılı! Lütfen giriş yapın.');
         navigate('/login');
       }
-    } catch (error) {
+    } catch (error: any) {
       console.error('Signup error:', error);
-      alert('Kayıt başarısız oldu. Girdiğiniz bilgileri kontrol edin.');
+      alert(error.message || 'Kayıt başarısız oldu. Girdiğiniz bilgileri kontrol edin.');
     }
   };
 

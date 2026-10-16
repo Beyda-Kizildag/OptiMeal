@@ -1,8 +1,9 @@
-import { Controller, Post, Get, Delete, Param, Body, UseGuards, Request, Query } from '@nestjs/common';
+import { Controller, Post, Get, Delete, Param, Body, UseGuards, Request, Query, ParseUUIDPipe } from '@nestjs/common';
 import { AiService } from './ai.service';
 import { ChatRequestDto } from './dto/chat-request.dto';
 import { AddDocumentDto } from './dto/add-document.dto';
 import { JwtAuthGuard } from '../auth/jwt-auth.guard';
+import { AdminKeyGuard } from './admin-key.guard';
 
 @Controller('ai')
 export class AiController {
@@ -37,8 +38,8 @@ export class AiController {
 
   @UseGuards(JwtAuthGuard)
   @Delete('memories/:id')
-  async deleteMemory(@Param('id') id: string) {
-    await this.aiService.deleteMemory(id);
+  async deleteMemory(@Request() req, @Param('id', ParseUUIDPipe) id: string) {
+    await this.aiService.deleteMemory(req.user.id, id);
     return { message: 'Hafıza silindi' };
   }
 
@@ -48,6 +49,7 @@ export class AiController {
     return await this.aiService.generateRecipe(req.user.id, lang || 'tr');
   }
 
+  @UseGuards(AdminKeyGuard)
   @Post('documents')
   async addDocument(@Body() addDocumentDto: AddDocumentDto) {
     await this.aiService.addDocument(addDocumentDto.content, addDocumentDto.metadata);

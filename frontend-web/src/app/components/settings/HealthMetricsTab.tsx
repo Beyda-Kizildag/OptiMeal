@@ -72,7 +72,7 @@ export function HealthMetricsTab() {
     setIsLoading(true);
     try {
       const token = localStorage.getItem('token');
-      await fetch('/api/health/profile', {
+      const res = await fetch('/api/health/profile', {
         method: 'POST',
         headers: { 
           'Content-Type': 'application/json',
@@ -87,8 +87,11 @@ export function HealthMetricsTab() {
         })
       });
       if (!res.ok) {
-        const errorData = await res.json();
-        throw new Error(errorData.message || 'Kaydedilemedi');
+        const errorData = await res.json().catch(() => null);
+        const errorMsg = Array.isArray(errorData?.message)
+          ? errorData.message.join('\n')
+          : errorData?.message || 'Kaydedilemedi';
+        throw new Error(errorMsg);
       }
       alert('Profil güncellendi!');
     } catch (e: any) {

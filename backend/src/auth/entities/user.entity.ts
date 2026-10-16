@@ -18,8 +18,10 @@ export class User {
   @Column({ nullable: true })
   name: string;
 
-  @Column()
-  password_hash: string; // Şifreleri hash'leyerek saklama (Güvenlik)
+  // Şifreleri hash'leyerek saklama (Güvenlik). select: false → sorgularda ve
+  // ilişkilerde varsayılan olarak dönmez; gereken yerde açıkça seçilir.
+  @Column({ select: false })
+  password_hash: string;
 
   @CreateDateColumn()
   createdAt: Date;
