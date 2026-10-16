@@ -16,6 +16,7 @@ import type { Response } from 'express';
 import { AuthService } from './auth.service';
 import { SignUpDto } from './signUpDto';
 import { SignInDto } from './signInDto';
+import { ChangePasswordDto } from './changePasswordDto';
 import { JwtAuthGuard } from './jwt-auth.guard';
 
 @Controller('auth')
@@ -43,13 +44,12 @@ export class AuthController {
 
   @Post('register')
   signUp(@Body() signUpDto: SignUpDto) {
-    console.log('Gelen Veri:', signUpDto);
     return this.authService.register(signUpDto.name, signUpDto.email, signUpDto.pass);
   }
 
   @UseGuards(JwtAuthGuard)
   @Put('password')
-  async changePassword(@Req() req, @Body() body: { currentPass: string, newPass: string }) {
+  async changePassword(@Req() req, @Body() body: ChangePasswordDto) {
     await this.authService.changePassword(req.user.id, body.currentPass, body.newPass);
     return { message: 'Şifre başarıyla güncellendi' };
   }

@@ -14,7 +14,11 @@ export class AuthService {
   ) {}
 
   // Şifreyi gizleyerek kullanıcı oluşturma
-  async register(name: string, email: string, pass: string): Promise<User> {
+  async register(
+    name: string,
+    email: string,
+    pass: string,
+  ): Promise<Pick<User, 'id' | 'email' | 'name' | 'createdAt'>> {
     try {
       const salt = await bcrypt.genSalt();
       const hashedPassword = await bcrypt.hash(pass, salt);
@@ -25,7 +29,9 @@ export class AuthService {
         password_hash: hashedPassword,
       });
 
-      return await this.userRepository.save(user);
+      const saved = await this.userRepository.save(user);
+      // Hash'i yanıta koyma
+      return { id: saved.id, email: saved.email, name: saved.name, createdAt: saved.createdAt };
     } catch (error) {
       if (error.code === '23505') { // PostgreSQL unique constraint violation
         throw new ConflictException('Bu e-posta adresi zaten kullanılıyor.');
@@ -37,7 +43,10 @@ export class AuthService {
   // Giriş kontrolü ve Token üretimi
   async login(email: string, pass: string): Promise<string> {
     console.log(`Login attempt for email: ${email}`);
-    const user = await this.userRepository.findOne({ where: { email } });
+    const user = await this.userRepository.findOne({
+      where: { email },
+      select: { id: true, email: true, name: true, password_hash: true },
+    });
 
     if (!user) {
       console.log('User not found in DB');
@@ -69,7 +78,10 @@ export class AuthService {
   }
 
   async changePassword(userId: string, currentPass: string, newPass: string): Promise<void> {
-    const user = await this.userRepository.findOne({ where: { id: userId } });
+    const user = await this.userRepository.findOne({
+      where: { id: userId },
+      select: { id: true, password_hash: true },
+    });
     if (!user) throw new UnauthorizedException('Kullanıcı bulunamadı');
 
     const isMatch = await bcrypt.compare(currentPass, user.password_hash);

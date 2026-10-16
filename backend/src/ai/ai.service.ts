@@ -1,4 +1,4 @@
-import { Injectable, OnModuleInit } from '@nestjs/common';
+import { Injectable, NotFoundException, OnModuleInit } from '@nestjs/common';
 import { ChatGoogleGenerativeAI, GoogleGenerativeAIEmbeddings } from '@langchain/google-genai';
 import { PGVectorStore } from '@langchain/community/vectorstores/pgvector';
 import { PromptTemplate } from '@langchain/core/prompts';
@@ -79,8 +79,15 @@ export class AiService implements OnModuleInit {
     return this.aiMemoryRepo.find({ where: { user: { id: userId } }, order: { createdAt: 'DESC' } });
   }
 
-  async deleteMemory(memoryId: string): Promise<void> {
-    await this.aiMemoryRepo.delete(memoryId);
+  // Yalnızca kullanıcının kendi hafıza kaydını siler
+  async deleteMemory(userId: string, memoryId: string): Promise<void> {
+    const result = await this.aiMemoryRepo.delete({
+      id: memoryId,
+      user: { id: userId },
+    });
+    if (!result.affected) {
+      throw new NotFoundException('Hafıza kaydı bulunamadı');
+    }
   }
 
   async chat(userId: string, message: string): Promise<string> {

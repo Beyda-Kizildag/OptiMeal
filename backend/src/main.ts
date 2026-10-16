@@ -5,7 +5,8 @@ import cookieParser from 'cookie-parser';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  app.useGlobalPipes(new ValidationPipe());
+  // whitelist: DTO'da tanımlı olmayan alanlar (ör. lastAnalysisScore, badges, user) gövdeden atılır
+  app.useGlobalPipes(new ValidationPipe({ whitelist: true }));
 
   app.use(cookieParser());
 

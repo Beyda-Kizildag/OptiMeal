@@ -27,13 +27,20 @@ export class HealthService {
       where: { user: { id: userId } }
     });
 
+    // Yalnızca kullanıcının değiştirebileceği alanlar; skor, rozet ve ilişki istemciden alınmaz
+    const { age, height, weight, chronicDiseases, intolerances } = dto;
+    const editable = { age, height, weight, chronicDiseases, intolerances };
+    (Object.keys(editable) as (keyof typeof editable)[]).forEach((key) => {
+      if (editable[key] === undefined) delete editable[key];
+    });
+
     if (profile) {
       // DRY: Mevcut veriyi DTO ile güncelle
-      Object.assign(profile, dto);
+      Object.assign(profile, editable);
     } else {
       // Yeni profil oluştur ve OneToOne ilişkiyi kur
       profile = this.healthProfileRepository.create({
-        ...dto,
+        ...editable,
         user: { id: userId } // User entity'sinin sadece id'siyle ilişki kurmak için geçici çözüm
       });
     }
