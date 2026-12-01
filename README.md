@@ -57,7 +57,7 @@ The project is a monorepo with three apps that share one backend:
 
 | Web – Dashboard | Web – Recipes | Mobile – AI Chat |
 |---|---|---|
-| ![Dashboard](docs/screenshots/web-dashboard.png) | ![Recipes](docs/screenshots/web-recipes.png) | ![Chat](docs/screenshots/mobile-chat.jpeg) |
+| ![Dashboard](docs/screenshots/web-dashboard.png) | ![Recipes](docs/screenshots/web-recipes.png) | ![Chat](docs/screenshots/mobile_chat.jpeg) |
 
 ---
 
